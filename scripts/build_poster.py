@@ -169,7 +169,8 @@ assert y < H - 40, f"story column overflows: {y}"
 
 foot = ("Data: City of Detroit Open Data Portal (data.detroitmi.gov): Bike Lanes, Joe Louis Greenway Route Segments, Traffic Crashes (bicycle-involved), "
         "Current City of Detroit Neighborhoods. Dedicated routes are painted, buffered and protected lanes, shared-use paths, and open Greenway segments; "
-        "shared-lane markings are shown but not counted. Miles are summed per recorded segment. \"Away from one\" means more than 100 ft from a dedicated route.")
+        "shared-lane markings are shown but not counted. The total counts overlapping records once; miles by type are as recorded, so they add up to more. "
+        "About 6% of street miles are within 100 ft of a route, so the crash share does not show whether routes are safer. Data downloaded December 22, 2026.")
 lines, line = [], ""
 for w in foot.split():
     if len(line) + len(w) + 1 > 200:
@@ -178,10 +179,10 @@ for w in foot.split():
     else:
         line = f"{line} {w}".strip()
 lines.append(line)
-fy = H - 150
+fy = H - 60 - len(lines) * 32
 for i, l in enumerate(lines):
     add(f'<text x="{MX}" y="{fy + i * 32}" class="foot">{esc(l)}</text>')
-add(f'<text x="{MX}" y="{fy + len(lines) * 32}" class="foot" fill="{INK}">Interactive map: tamaraqawasmeh.github.io/detroit-wheels</text>')
+add(f'<text x="{MX}" y="{fy + len(lines) * 32}" class="foot" fill="{INK}">Code and data: github.com/tamaraqawasmeh/detroit-wheels · Interactive map: tamaraqawasmeh.github.io/detroit-wheels</text>')
 
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="36in" height="24in">
 <defs><style>

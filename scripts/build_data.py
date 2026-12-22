@@ -21,6 +21,8 @@ OUT = ROOT / "data"
 
 QUARTER_MILE = 402.3  # meters
 AT_FACILITY = 30.0    # a crash within ~100 ft of a facility counts as "on" it
+SAME_ROUTE = 15.0     # two parallel lines closer than ~50 ft are treated as one route recorded twice
+SAME_HEADING = 25.0   # degrees
 GRID = 150.0          # meters between sample points when measuring neighborhood reach
 
 # Class order is drawing order (bottom to top) and legend order (reversed).
@@ -90,6 +92,46 @@ class SegmentIndex:
                     if best is None or d < best:
                         best = d
         return best
+
+
+def pieces(line, step):
+    """Split a line into short straight pieces: (midpoint, heading, length in meters)."""
+    for p, q in zip(line, line[1:]):
+        a, b = xy(*p[:2]), xy(*q[:2])
+        length = math.dist(a, b)
+        n = max(1, round(length / step))
+        for i in range(n if length else 0):
+            t = (i + 0.5) / n
+            yield (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), math.atan2(b[1] - a[1], b[0] - a[0]), length / n
+
+
+def unique_miles(network):
+    """Miles of dedicated route, counting a stretch once when two records trace the same route.
+
+    Routes are added one at a time. A 10 m piece is skipped if a route already added runs
+    alongside it (within SAME_ROUTE meters and SAME_HEADING degrees). Routes that only cross still count.
+    """
+    first = ["jlg_open", "protected", "path", "lane"]
+    cell, counted, total = 50.0, defaultdict(list), 0.0
+    for n in sorted((n for n in network if n["cls"] in DEDICATED), key=lambda n: first.index(n["cls"])):
+        mine = [p for l in n["lines"] for p in pieces(l, 10.0)]
+        for (x, y), heading, length in mine:
+            ci, cj = int(x // cell), int(y // cell)
+            repeat = False
+            for i in range(ci - 1, ci + 2):
+                for j in range(cj - 1, cj + 2):
+                    for (px, py), other, plen in counted.get((i, j), ()):
+                        turn = abs(heading - other) % math.pi
+                        if min(turn, math.pi - turn) > math.radians(SAME_HEADING):
+                            continue
+                        dx, dy = math.cos(other) * plen / 2, math.sin(other) * plen / 2
+                        if seg_dist((x, y), (px - dx, py - dy), (px + dx, py + dy)) <= SAME_ROUTE:
+                            repeat = True
+            if not repeat:
+                total += length
+        for piece in mine:
+            counted[(int(piece[0][0] // cell), int(piece[0][1] // cell))].append(piece)
+    return total / 1609.34
 
 
 def point_in_ring(pt, ring):
@@ -168,14 +210,23 @@ def build():
                                        "fatal": p["num_fatal_injuries"] or 0, "serious": p["num_suspected_serious_injuries"] or 0,
                                        "ft_to_facility": round(d * 3.281) if d is not None else None}})
 
-    for c in crashes:
-        n = sum(1 for h in hoods if contains(h["geometry"], c["geometry"]["coordinates"]))
-        c["properties"]["in_city"] = n > 0
+    # How much of the ordinary street network is that close to a dedicated route? Context for the crash share.
+    street_m = street_near = 0.0
+    for f in load("streets"):
+        for l in lines(f["geometry"]):
+            for p, _, length in pieces(l, 25.0):
+                street_m += length
+                d = index.nearest(p, 1)
+                if d is not None and d <= AT_FACILITY:
+                    street_near += length
+
+    city = load("boundary")[0]["geometry"]
+    in_city = lambda f: contains(city, f["geometry"]["coordinates"][:2])
 
     points = [{"type": "Feature", "geometry": {"type": "Point", "coordinates": rnd(f["geometry"]["coordinates"][:2])},
-               "properties": {"kind": "mogo", "name": f["properties"]["station_name"]}} for f in load("mogo") if f.get("geometry")]
+               "properties": {"kind": "mogo", "name": f["properties"]["station_name"].lstrip("*"), "in_city": in_city(f)}} for f in load("mogo") if f.get("geometry")]
     points += [{"type": "Feature", "geometry": {"type": "Point", "coordinates": rnd(f["geometry"]["coordinates"][:2])},
-                "properties": {"kind": "repair", "name": f["properties"]["STATION_NAME"]}} for f in load("repair") if f.get("geometry") and f["properties"]["STATUS"] == "Installed"]
+                "properties": {"kind": "repair", "name": f["properties"]["STATION_NAME"], "in_city": in_city(f)}} for f in load("repair") if f.get("geometry") and f["properties"]["STATUS"] == "Installed"]
 
     slow = [rnd(l) for f in load("slow_streets") for l in lines(f["geometry"])]
     safe = [{"type": "Feature", "geometry": {"type": "MultiLineString", "coordinates": [rnd(l) for l in lines(f["geometry"])]},
@@ -183,30 +234,33 @@ def build():
                             "scope": f["properties"]["scope_type"], "status": f["properties"]["status"]}} for f in load("safe_streets") if lines(f["geometry"])]
     calm = [{"type": "Feature", "geometry": {"type": "MultiLineString", "coordinates": slow}, "properties": {"kind": "slow"}}] + safe
 
-    in_city = [c for c in crashes if c["properties"]["in_city"]]
-    far = [c for c in in_city if c["properties"]["ft_to_facility"] is None or c["properties"]["ft_to_facility"] > AT_FACILITY * 3.281]
-    reach_sorted = sorted((h["properties"] for h in hoods if h["properties"]["samples"] >= 10), key=lambda p: p["reach"])
+    # Every crash counts: the source only holds crashes inside Detroit. Testing them against neighborhood
+    # shapes would drop crashes on streets that form a neighborhood's edge, such as Woodward or 8 Mile.
+    far = [c for c in crashes if c["properties"]["ft_to_facility"] is None or c["properties"]["ft_to_facility"] > AT_FACILITY * 3.281]
+    reach_sorted = sorted((h["properties"] for h in hoods), key=lambda p: p["reach"])
     total_samples = sum(h["properties"]["samples"] for h in hoods)
     city_reach = sum(h["properties"]["reach"] * h["properties"]["samples"] for h in hoods) / total_samples
     zero = sum(1 for p in reach_sorted if p["reach"] == 0)
     summary = {
         "miles": {k: round(v, 1) for k, v in miles_by.items()},
         "labels": LABELS,
-        "dedicated_miles": round(sum(v for k, v in miles_by.items() if k in DEDICATED), 1),
+        "dedicated_miles": round(unique_miles(network), 1),
+        "dedicated_miles_as_recorded": round(sum(v for k, v in miles_by.items() if k in DEDICATED), 1),
         "jlg_miles": {k: round(miles_by[k], 1) for k in ("jlg_open", "jlg_building", "jlg_planned")},
         "city_reach_pct": round(city_reach, 1),
         "zero_reach_hoods": zero,
         "neighborhoods": len(hoods),
-        "best": [{"name": p["name"], "reach": p["reach"]} for p in reach_sorted[::-1][:5]],
+        "best": [{"name": p["name"], "reach": p["reach"]} for p in reach_sorted[::-1] if p["samples"] >= 10][:5],
         "crashes": len(crashes),
-        "crashes_in_city": len(in_city),
         "crash_years": "2020–2024",
         "fatal": sum(c["properties"]["fatal"] for c in crashes),
         "serious": sum(c["properties"]["serious"] for c in crashes),
         "crashes_off_facility": len(far),
-        "pct_off_facility": round(100 * len(far) / len(in_city), 1),
-        "mogo": sum(1 for p in points if p["properties"]["kind"] == "mogo"),
-        "repair": sum(1 for p in points if p["properties"]["kind"] == "repair"),
+        "pct_off_facility": round(100 * len(far) / len(crashes), 1),
+        "fatal_off_facility": sum(c["properties"]["fatal"] for c in far),
+        "pct_streets_near_facility": round(100 * street_near / street_m, 1),
+        "mogo": sum(1 for p in points if p["properties"]["kind"] == "mogo" and p["properties"]["in_city"]),
+        "repair": sum(1 for p in points if p["properties"]["kind"] == "repair" and p["properties"]["in_city"]),
         "slow_segments": len(slow),
         "safe_corridors": len(safe),
         "breaks": [10, 25, 75],

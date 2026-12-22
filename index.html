@@ -21,10 +21,10 @@
     </header>
 
     <section class="chapter" data-chapter="network">
-      <h2><span class="num-badge">1</span><span id="s-ded">148</span> miles of bike routes</h2>
-      <p>Detroit's dedicated bike facilities add up to about <strong id="s-ded2">148 miles</strong>. Painted lanes are the most common type, followed by protected lanes and off-street paths.</p>
+      <h2><span class="num-badge">1</span><span id="s-ded">135</span> miles of bike routes</h2>
+      <p>Detroit's dedicated bike facilities add up to about <strong id="s-ded2">135 miles</strong>, counting each stretch once. Painted lanes are the most common type, followed by protected lanes and off-street paths.</p>
       <ul class="lines" id="line-list"></ul>
-      <p class="hint">Turn each type on and off. Hover a route for its name.</p>
+      <p class="hint">Turn each type on and off. Hover a route for its name. Some stretches are recorded under more than one type, so the types add up to more than the total.</p>
     </section>
 
     <section class="chapter" data-chapter="protected">
@@ -34,7 +34,7 @@
 
     <section class="chapter" data-chapter="jlg">
       <h2><span class="num-badge">3</span>The Joe Louis Greenway</h2>
-      <p>A planned 27.5-mile loop of trails and protected paths linking neighborhoods to the riverfront, Dearborn, Highland Park and Hamtramck. The city's data shows where it stands today:</p>
+      <p>A planned loop of about 29 miles of trails and protected paths linking neighborhoods to the riverfront, Dearborn, Highland Park and Hamtramck. The city's data shows where it stands today:</p>
       <div class="jlg-bar" id="jlg-bar"></div>
       <div class="jlg-legend" id="jlg-legend"></div>
     </section>
@@ -42,7 +42,7 @@
     <section class="chapter" data-chapter="reach">
       <h2><span class="num-badge">4</span>Within a quarter mile</h2>
       <p>A quarter mile is about a five-minute walk with a bike, or under two minutes riding. About <strong id="s-reach">34%</strong> of Detroit lies within a quarter mile of a dedicated bike facility.</p>
-      <p><strong id="s-zero">66</strong> of 205 neighborhoods have none within a quarter mile anywhere inside them.</p>
+      <p><strong id="s-zero">68</strong> of 205 neighborhoods have no part within a quarter mile of one.</p>
       <p class="hint">Darker neighborhoods are better connected. Click one to see its share.</p>
     </section>
 
@@ -53,20 +53,21 @@
         <div class="stat alert"><span class="v" id="s-fatal">19</span><span class="l">deaths</span></div>
         <div class="stat"><span class="v" id="s-serious">83</span><span class="l">serious injuries</span></div>
       </div>
-      <p><strong id="s-off">75%</strong> of those crashes inside the city happened more than 100 feet from any dedicated bike facility, on streets where riders share space with cars.</p>
+      <p><strong id="s-off">75%</strong> of those crashes happened more than 100 feet from any dedicated bike facility.</p>
+      <p>That doesn't show that bike routes are safer, or more dangerous. Only about <strong id="s-streets">6%</strong> of Detroit's street miles are that close to a route, yet a quarter of the crashes happened there. More people may ride on those streets, or they may be busier. This data doesn't count riders, so it can't say.</p>
       <p class="hint">Larger dots mark crashes with a death or serious injury.</p>
     </section>
 
     <section class="chapter" data-chapter="calm">
       <h2><span class="num-badge">6</span>Slowing the streets</h2>
-      <p>Bike lanes aren't the only fix. The city's <strong>Slow Streets</strong> program has added speed humps on <strong id="s-slow">4,215</strong> residential street segments, shown in thin teal. <strong id="s-safe">23</strong> <strong>Safe Streets</strong> corridors, shown in black, are being designed for added protection.</p>
-      <p>Together with <span id="s-mogo">81</span> MoGo bike-share stations and <span id="s-repair">49</span> public repair stands, they're the building blocks of a city where more people can choose to ride.</p>
+      <p>Bike lanes aren't the only fix. The city's <strong>Slow Streets</strong> data lists <strong id="s-slow">4,215</strong> residential street segments for traffic calming, shown in thin teal. <strong id="s-safe">23</strong> <strong>Safe Streets</strong> corridors, shown in black, are being designed for added protection.</p>
+      <p>Together with <span id="s-mogo">60</span> MoGo bike-share stations and <span id="s-repair">34</span> public repair stands inside the city, they're the building blocks of a city where more people can choose to ride.</p>
     </section>
 
     <footer class="methods">
       <h3>Data &amp; method</h3>
-      <p>From the <a href="https://data.detroitmi.gov/" target="_blank" rel="noopener">City of Detroit Open Data Portal</a>: Bike Lanes, Joe Louis Greenway Route Segments, Traffic Crashes (bicycle-involved, 2020–2024), Detroit Slow Streets, Safe Streets for Detroit Corridors, MoGo Stations, Bicycle Repair Stations, and Current City of Detroit Neighborhoods.</p>
-      <p>"Dedicated" means painted, buffered or protected lanes, shared-use paths, and open Greenway segments. Shared-lane markings and signed routes are shown but not counted. Miles are summed from each segment as recorded, so overlapping segments may be counted twice. Reach is measured on a 150-meter grid of sample points. The city's Greenways layer is not used, because it doesn't distinguish built routes from planned ones.</p>
+      <p>From the <a href="https://data.detroitmi.gov/" target="_blank" rel="noopener">City of Detroit Open Data Portal</a>: Bike Lanes, Joe Louis Greenway Route Segments, Traffic Crashes (bicycle-involved, 2020–2024), Detroit Slow Streets, Safe Streets for Detroit Corridors, MoGo Stations, Bicycle Repair Stations, Street Centerlines, the city boundary, and Current City of Detroit Neighborhoods. Downloaded December 22, 2026.</p>
+      <p>"Dedicated" means painted, buffered or protected lanes, shared-use paths, and open Greenway segments. Shared-lane markings and signed routes are shown but not counted. The total counts a stretch once when two records run side by side within about 50 feet; the miles for each type are as recorded. Reach is measured in a straight line on a 150-meter grid of sample points. Crashes go back to 2020 but routes are as of the download date, so some routes may be newer than the crashes near them. The city's Greenways layer is not used, because it doesn't distinguish built routes from planned ones.</p>
       <p>See also <a href="https://tamaraqawasmeh.github.io/detroit-care-mile/">The Care Mile</a> and <a href="https://tamaraqawasmeh.github.io/detroit-lead-line/">The Lead Line</a>.</p>
     </footer>
   </aside>

@@ -26,7 +26,7 @@
   set("s-prot", `${Math.round(S.miles.protected)} miles`);
   set("s-reach", Math.round(S.city_reach_pct) + "%"); set("s-zero", S.zero_reach_hoods);
   set("s-crashes", fmt(S.crashes)); set("s-years", S.crash_years); set("s-fatal", S.fatal); set("s-serious", S.serious);
-  set("s-off", Math.round(S.pct_off_facility) + "%");
+  set("s-off", Math.round(S.pct_off_facility) + "%"); set("s-streets", Math.round(S.pct_streets_near_facility) + "%");
   set("s-slow", fmt(S.slow_segments)); set("s-safe", S.safe_corridors); set("s-mogo", S.mogo); set("s-repair", S.repair);
 
   const map = L.map("map", { zoomControl: false, minZoom: 10, maxZoom: 17, zoomSnap: 0.25 });
@@ -120,7 +120,7 @@
     let html = `<section><h4>Bike network</h4>${(ch === "jlg" ? JLG_KEYS : NETWORK_KEYS.concat(["jlg_open"])).map(lineRow).join("")}</section>`;
     if (ch === "reach") html += `<section><h4>Share within ¼ mile</h4><div class="ramp">${REACH_RAMP.map(c => `<div style="background:${c}"></div>`).join("")}${["0", "<10", "10–25", "25–75", "75+"].map(t => `<span>${t}</span>`).join("")}</div></section>`;
     if (ch === "crashes") html += `<section><h4>Bike crashes 2020–24</h4><div class="row"><span class="dot" style="background:var(--crash)"></span>Crash involving a bicyclist</div><div class="row"><span class="dot" style="background:var(--crash);width:14px;height:14px;margin:0 6px;border:2px solid #fff;box-shadow:0 0 0 1px var(--crash)"></span>Death or serious injury</div></section>`;
-    if (ch === "calm") html += `<section><h4>Calmer streets</h4><div class="row"><span class="sw" style="border-top:2px solid var(--slow)"></span>Slow Streets (speed humps)</div><div class="row"><span class="sw" style="border-top:4px dotted #15171a"></span>Safe Streets corridor (in design)</div><div class="row"><span class="dot" style="background:#15171a"></span>MoGo bike share</div><div class="row"><span class="dot" style="border:2px solid var(--path)"></span>Repair stand</div></section>`;
+    if (ch === "calm") html += `<section><h4>Calmer streets</h4><div class="row"><span class="sw" style="border-top:2px solid var(--slow)"></span>Slow Streets (traffic calming)</div><div class="row"><span class="sw" style="border-top:4px dotted #15171a"></span>Safe Streets corridor (in design)</div><div class="row"><span class="dot" style="background:#15171a"></span>MoGo bike share</div><div class="row"><span class="dot" style="border:2px solid var(--path)"></span>Repair stand</div></section>`;
     legend.innerHTML = html;
   }
 
@@ -135,7 +135,7 @@
     card.innerHTML = `<button class="close" aria-label="Close">×</button><h3>${p.name}</h3><p class="sub">Council District ${p.district}</p>
       <div class="big">${Math.round(p.reach)}%<small>within ¼ mile of a bike facility</small></div>
       <div class="meter"><div style="width:${p.reach}%"></div></div>
-      <p class="sub" style="margin-top:10px">${n} bike crash${n === 1 ? "" : "es"} here, 2020–2024</p>`;
+      <p class="sub" style="margin-top:10px">${n} bike crash${n === 1 ? "" : "es"} inside its borders, 2020–2024</p>`;
     card.hidden = false;
     card.querySelector(".close").addEventListener("click", clearSelection);
   }
